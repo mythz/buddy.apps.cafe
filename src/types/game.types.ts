@@ -11,6 +11,11 @@ export interface GameState {
   statistics: GameStatistics;
   settings: GameSettings;
   lastSaved: number;
+  achievements: Achievement[];
+  dailyBonus: DailyBonusState;
+  lastActiveTime: number; // For idle income calculation
+  comboStreak: number; // Consecutive actions for bonus
+  lastComboTime: number; // Last time combo was active
 }
 
 export interface GameStatistics {
@@ -28,4 +33,21 @@ export interface GameSettings {
   autoSave: boolean;
   soundEffects: boolean;
   musicVolume: number;
+}
+
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  unlockedAt?: number;
+  progress: number;
+  maxProgress: number;
+  category: 'pets' | 'currency' | 'actions' | 'special';
+}
+
+export interface DailyBonusState {
+  lastClaimDate: string; // YYYY-MM-DD format
+  streak: number;
+  totalClaimed: number;
 }

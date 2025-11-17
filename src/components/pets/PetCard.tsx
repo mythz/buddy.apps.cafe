@@ -2,6 +2,9 @@ import { motion } from 'framer-motion';
 import { Pet } from '../../types/pet.types';
 import { PET_TYPES } from '../../data/pets.data';
 import { ProgressBar } from '../ui/ProgressBar';
+import { Badge } from '../ui/Badge';
+import { getXPProgress } from '../../utils/leveling';
+import { formatPetAge } from '../../utils/helpers';
 
 interface PetCardProps {
   pet: Pet;
@@ -11,6 +14,7 @@ interface PetCardProps {
 
 export function PetCard({ pet, onSelect, isSelected = false }: PetCardProps) {
   const petInfo = PET_TYPES[pet.type];
+  const xpProgress = getXPProgress(pet.experience, pet.level);
 
   const getHappinessColor = (happiness: number) => {
     if (happiness >= 80) return 'text-green-500';
@@ -27,10 +31,29 @@ export function PetCard({ pet, onSelect, isSelected = false }: PetCardProps) {
         isSelected ? 'ring-4 ring-purple-500' : ''
       }`}
     >
-      <div className="text-6xl text-center mb-4">{petInfo.emoji}</div>
+      <div className="flex justify-between items-start mb-4">
+        <Badge variant="info" size="sm">
+          Level {pet.level}
+        </Badge>
+        <div className="text-6xl">{petInfo.emoji}</div>
+        <div className="text-xs text-gray-500 text-right">
+          {formatPetAge(pet.createdAt)}
+        </div>
+      </div>
 
-      <h3 className="text-xl font-bold text-center mb-2">{pet.name}</h3>
-      <p className="text-sm text-gray-500 text-center mb-4">{petInfo.name}</p>
+      <h3 className="text-xl font-bold text-center mb-1">{pet.name}</h3>
+      <p className="text-sm text-gray-500 text-center mb-3">{petInfo.name}</p>
+
+      {/* XP Bar */}
+      <div className="mb-3">
+        <ProgressBar
+          label="XP"
+          value={xpProgress.current}
+          max={xpProgress.needed}
+          color="text-yellow-500"
+          icon="⭐"
+        />
+      </div>
 
       <div className="space-y-2">
         <ProgressBar
@@ -59,8 +82,11 @@ export function PetCard({ pet, onSelect, isSelected = false }: PetCardProps) {
         />
       </div>
 
-      <div className="mt-4 text-center text-sm text-gray-600">
-        PPP Earned: <span className="font-bold">{pet.totalPPPEarned}</span>
+      <div className="mt-4 pt-3 border-t border-gray-200">
+        <div className="flex justify-between text-xs text-gray-600">
+          <span>PPP Earned:</span>
+          <span className="font-bold text-purple-600">{pet.totalPPPEarned}</span>
+        </div>
       </div>
     </motion.div>
   );

@@ -6,16 +6,22 @@ import { PetCard } from './components/pets/PetCard';
 import { PetActions } from './components/pets/PetActions';
 import { ShopModal } from './components/shop/ShopModal';
 import { Badge } from './components/ui/Badge';
+import { Button } from './components/ui/Button';
+import { AchievementsModal } from './components/ui/AchievementsModal';
+import { DailyBonusButton } from './components/ui/DailyBonusButton';
+import { ComboIndicator } from './components/ui/ComboIndicator';
 import { SHELTERS } from './data/shelters.data';
 import { motion } from 'framer-motion';
 
 function App() {
   const [selectedPetId, setSelectedPetId] = useState<string | null>(null);
   const [showShop, setShowShop] = useState(false);
+  const [showAchievements, setShowAchievements] = useState(false);
   const { gameState, actions } = useGame();
 
   const selectedPet = gameState.pets.find(p => p.id === selectedPetId);
   const currentShelter = SHELTERS.find(s => s.rarity === gameState.ownedShelter);
+  const unlockedAchievements = gameState.achievements.filter(a => a.unlockedAt).length;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100">
@@ -23,6 +29,9 @@ function App() {
         currency={gameState.currency}
         onOpenShop={() => setShowShop(true)}
       />
+
+      {/* Combo Indicator */}
+      <ComboIndicator comboStreak={gameState.comboStreak} />
 
       <main className="container mx-auto px-4 py-8">
         {gameState.pets.length === 0 ? (
@@ -53,8 +62,26 @@ function App() {
                 )}
               </div>
 
+              {/* Quick Actions Row */}
+              <div className="mt-8 flex flex-wrap gap-4">
+                <DailyBonusButton />
+                <Button
+                  onClick={() => setShowAchievements(true)}
+                  variant="primary"
+                  className="flex items-center space-x-2"
+                >
+                  <span className="text-xl">🏆</span>
+                  <div className="text-left">
+                    <div className="text-sm">Achievements</div>
+                    <div className="text-xs opacity-90">
+                      {unlockedAchievements}/{gameState.achievements.length}
+                    </div>
+                  </div>
+                </Button>
+              </div>
+
               {/* Statistics */}
-              <div className="mt-8 bg-white rounded-lg shadow-lg p-6">
+              <div className="mt-6 bg-white rounded-lg shadow-lg p-6">
                 <h3 className="text-xl font-bold mb-4">Game Statistics</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <StatItem icon="🐾" label="Total PPP" value={gameState.statistics.totalPPPEarned.toLocaleString()} />
@@ -114,6 +141,11 @@ function App() {
       </main>
 
       <ShopModal isOpen={showShop} onClose={() => setShowShop(false)} />
+      <AchievementsModal
+        isOpen={showAchievements}
+        onClose={() => setShowAchievements(false)}
+        achievements={gameState.achievements}
+      />
     </div>
   );
 }

@@ -67,3 +67,58 @@ export function getRarityBgColor(rarity: string): string {
       return 'bg-gray-100';
   }
 }
+
+// Format time ago
+export function formatTimeAgo(timestamp: number): string {
+  const now = Date.now();
+  const diff = now - timestamp;
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  if (days > 0) return `${days}d ago`;
+  if (hours > 0) return `${hours}h ago`;
+  if (minutes > 0) return `${minutes}m ago`;
+  return 'just now';
+}
+
+// Format pet age
+export function formatPetAge(createdAt: number): string {
+  const now = Date.now();
+  const diff = now - createdAt;
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+
+  if (days > 0) return `${days} day${days > 1 ? 's' : ''} old`;
+  if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} old`;
+  return 'newborn';
+}
+
+// Get today's date string for daily bonus
+export function getTodayDateString(): string {
+  const today = new Date();
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+}
+
+// Calculate combo bonus multiplier
+export function getComboMultiplier(streak: number): number {
+  if (streak < 3) return 1;
+  if (streak < 5) return 1.2;
+  if (streak < 10) return 1.5;
+  return 2; // 2x for 10+ streak!
+}
+
+// Calculate idle income
+export function calculateIdleIncome(
+  lastActiveTime: number,
+  currentTime: number,
+  shelterMultiplier: number
+): number {
+  const hoursPassed = (currentTime - lastActiveTime) / (1000 * 60 * 60);
+  const maxHours = 8; // Cap at 8 hours of idle income
+  const effectiveHours = Math.min(hoursPassed, maxHours);
+
+  // Base idle income: 5 PPP per hour * shelter multiplier
+  return Math.floor(5 * effectiveHours * shelterMultiplier);
+}

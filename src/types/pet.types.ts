@@ -15,6 +15,8 @@ export interface Pet {
   lastBathed: number;
   lastPlayed: number;
   totalPPPEarned: number;
+  level: number; // Pet level (starts at 1)
+  experience: number; // XP towards next level
 }
 
 export interface PetStats {
